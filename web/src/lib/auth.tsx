@@ -3,7 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, session, setUnauthorizedHandler } from './api';
-import type { Organization, Role, User } from './types';
+import { orgModules } from './modules';
+import type { ModuleKey, Organization, Role, User } from './types';
 
 interface AuthState {
   user: User | null;
@@ -15,6 +16,8 @@ interface AuthState {
   hasRole: (...roles: Role[]) => boolean;
   isAdmin: boolean;
   isSuperAdmin: boolean;
+  /** Le client a-t-il souscrit ce module ? */
+  hasModule: (m: ModuleKey) => boolean;
   /** Super admin : société actuellement supervisée */
   selectedOrgId: string | null;
   selectOrg: (id: string | null) => void;
@@ -105,6 +108,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       hasRole: (...roles) => !!user && roles.includes(user.role),
       isAdmin: !!user && ['admin', 'super_admin'].includes(user.role),
       isSuperAdmin: user?.role === 'super_admin',
+      hasModule: (m) => orgModules(org).includes(m),
       selectedOrgId,
       selectOrg,
     }),

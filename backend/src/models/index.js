@@ -15,6 +15,8 @@ module.exports = {
   Media: require('./Media'),
   PositionLog: require('./PositionLog'),
   Alert: require('./Alert'),
+  Sensor: require('./Sensor'),
+  SensorEvent: require('./SensorEvent'),
   AuditLog: require('./AuditLog'),
   ...require('./Counter'),
 };

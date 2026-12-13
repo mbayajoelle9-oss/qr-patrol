@@ -1,3 +1,4 @@
+const { orgModules } = require('../services/modules');
 const router = require('express').Router();
 const rateLimit = require('express-rate-limit');
 const { z } = require('zod');
@@ -39,7 +40,7 @@ function publicUser(u, org) {
   return {
     ...json,
     organization: org
-      ? { id: org._id, name: org.name, code: org.code, logoUrl: org.logoUrl, primaryColor: org.primaryColor, settings: org.settings }
+      ? { id: org._id, name: org.name, code: org.code, logoUrl: org.logoUrl, primaryColor: org.primaryColor, settings: org.settings, modules: orgModules(org) }
       : null,
   };
 }

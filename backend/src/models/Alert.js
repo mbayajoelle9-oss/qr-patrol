@@ -7,7 +7,19 @@ const AlertSchema = new Schema(
     organization: { type: Types.ObjectId, ref: 'Organization', required: true, index: true },
     type: {
       type: String,
-      enum: ['sos', 'incident', 'suspicious_scan', 'patrol_late', 'patrol_missed', 'agent_offline', 'device_change'],
+      enum: [
+        'sos',
+        'incident',
+        'suspicious_scan',
+        'patrol_late',
+        'patrol_missed',
+        'agent_offline',
+        'device_change',
+        'intrusion',
+        'panic',
+        'sensor_offline',
+        'sensor_tamper',
+      ],
       required: true,
     },
     level: { type: String, enum: ['info', 'warning', 'critical'], default: 'warning' },
@@ -18,6 +30,12 @@ const AlertSchema = new Schema(
     patrol: { type: Types.ObjectId, ref: 'Patrol' },
     incident: { type: Types.ObjectId, ref: 'Incident' },
     scan: { type: Types.ObjectId, ref: 'ScanEvent' },
+    // Capteurs
+    sensor: { type: Types.ObjectId, ref: 'Sensor' },
+    zone: String,
+    occurrences: { type: Number, default: 1 },
+    confirmed: { type: Boolean, default: false }, // vrai quand Wi-Fi et caméra concordent
+    evidence: [{ type: Types.ObjectId, ref: 'Media' }],
     acknowledged: { type: Boolean, default: false, index: true },
     acknowledgedBy: { type: Types.ObjectId, ref: 'User' },
     acknowledgedAt: Date,

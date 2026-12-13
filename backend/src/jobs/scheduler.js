@@ -4,6 +4,7 @@ const { generateScheduledPatrols, checkLateAndMissed } = require('../services/pa
 const { User } = require('../models');
 const { ROLES } = require('../utils/constants');
 const { raiseAlert } = require('../services/alerts');
+const { checkOfflineSensors } = require('../services/sentinel');
 
 let running = false;
 
@@ -54,6 +55,9 @@ function startScheduler() {
   }
   cron.schedule('* * * * *', tick, { timezone: config.timezone });
   cron.schedule('*/5 * * * *', () => checkSilentAgents().catch((e) => console.error('[scheduler]', e)), {
+    timezone: config.timezone,
+  });
+  cron.schedule('* * * * *', () => checkOfflineSensors().catch((e) => console.error('[scheduler]', e)), {
     timezone: config.timezone,
   });
   setTimeout(tick, 3000);

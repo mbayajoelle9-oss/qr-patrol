@@ -4,7 +4,7 @@ const { Organization, User } = require('../models');
 const { requireRole, requireOrg } = require('../middleware/auth');
 const { validate } = require('../middleware/validate');
 const { asyncHandler, notFound } = require('../utils/http');
-const { ROLES } = require('../utils/constants');
+const { ROLES, MODULES } = require('../utils/constants');
 const { audit } = require('../services/audit');
 
 const settingsSchema = z
@@ -41,6 +41,8 @@ const orgSchema = z.object({
   primaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
   active: z.boolean().optional(),
   settings: settingsSchema.optional(),
+  // Réservé au super admin : l'administrateur du client ne peut pas s'attribuer des modules
+  modules: z.array(z.enum(MODULES)).min(1).optional(),
 });
 
 // --- Société courante (admin client) ---------------------------------------
@@ -58,7 +60,7 @@ router.patch(
   '/current',
   requireOrg,
   requireRole(ROLES.SUPER_ADMIN, ROLES.ADMIN),
-  validate(orgSchema.omit({ code: true, active: true }).partial()),
+  validate(orgSchema.omit({ code: true, active: true, modules: true }).partial()),
   asyncHandler(async (req, res) => {
     const org = await Organization.findById(req.orgId);
     if (!org) throw notFound();

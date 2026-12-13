@@ -1,5 +1,6 @@
 const { Schema, model, Types } = require('mongoose');
 const { PointSchema, toJSONClean } = require('./common');
+const { MODULES } = require('../utils/constants');
 
 const SiteSchema = new Schema(
   {
@@ -16,6 +17,20 @@ const SiteSchema = new Schema(
     contactPhone: String,
     instructions: String, // consignes générales du poste
     active: { type: Boolean, default: true },
+    // Modules actifs sur ce site (sous-ensemble de ceux du client). Absent = tous ceux du client.
+    modules: { type: [String], enum: MODULES, default: undefined },
+    // Sécurité par capteurs
+    security: {
+      // armed = toujours surveillé ; disarmed = alertes coupées ; auto = surveillé hors des horaires d'ouverture
+      mode: { type: String, enum: ['auto', 'armed', 'disarmed'], default: 'auto' },
+      // Horaires où la présence est normale. days : 0 = dimanche ... 6 = samedi ; from/to : 'HH:MM'
+      openHours: {
+        type: [{ _id: false, days: [Number], from: String, to: String }],
+        default: [],
+      },
+      cooldownSeconds: { type: Number, default: 120 },
+      confirmWindowSeconds: { type: Number, default: 90 },
+    },
   },
   { timestamps: true }
 );

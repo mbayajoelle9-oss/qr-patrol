@@ -12,16 +12,17 @@ import { fmtDate, toLatLng } from '@/lib/format';
 import type { Checkpoint, PatrolRoute, Site } from '@/lib/types';
 import MapView, { type MapMarker } from '@/components/MapView';
 import { QrImage } from '@/components/QrImage';
+import { SiteSecurityPanel } from '@/components/SiteSecurityPanel';
 import { SiteFormFields, siteFormToBody, type SiteForm } from '@/components/SiteForm';
 import { Badge, Button, Card, Checkbox, Empty, ErrorBox, Field, Input, Loading, Modal, Table, Td, Textarea, Th, useToast } from '@/components/ui';
 
-type Tab = 'points' | 'parcours' | 'infos';
+type Tab = 'points' | 'parcours' | 'infos' | 'securite';
 const emptyCp = { name: '', code: '', description: '', instructions: '', lat: '', lng: '', radius: '', requireGps: true, requirePhoto: false };
 
 export default function SiteDetail() {
   const { id } = useParams<{ id: string }>();
   const toast = useToast();
-  const { isAdmin } = useAuth();
+  const { isAdmin, hasModule } = useAuth();
   const { data, loading, error, reload } = useApi<{ site: Site; checkpoints: Checkpoint[]; routes: PatrolRoute[] }>(`/sites/${id}`);
   const { data: cpData, reload: reloadCps } = useApi<{ items: Checkpoint[] }>('/checkpoints', { site: id });
   const [tab, setTab] = useState<Tab>('points');
@@ -265,6 +266,7 @@ export default function SiteDetail() {
             ['points', `Points de contrôle (${activeCps.length})`],
             ['parcours', `Parcours de ronde (${data.routes.filter((r) => r.active).length})`],
             ['infos', 'Carte & consignes'],
+            ...(hasModule('sentinel') ? ([['securite', 'Sécurité & modules']] as [Tab, string][]) : []),
           ] as [Tab, string][]
         ).map(([t, label]) => (
           <button
@@ -391,6 +393,8 @@ export default function SiteDetail() {
           )}
         </Card>
       )}
+
+      {tab === 'securite' && <SiteSecurityPanel site={site} onSaved={() => reload(true)} />}
 
       {tab === 'infos' && (
         <div className="grid gap-4 xl:grid-cols-[1fr_380px]">

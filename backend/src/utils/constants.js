@@ -137,6 +137,24 @@ const INCIDENT_STATUS_LABELS = {
   cancelled: 'Annulé',
 };
 
+// Modules vendus par client (la plateforme est un SaaS modulaire)
+// 'sentinel' = socle capteurs + caméras + alertes de sécurité, requis par tout module qui utilise des capteurs
+const MODULES = ['patrol', 'sentinel', 'security', 'shop', 'domotics', 'hospitality', 'care'];
+const MODULE_LABELS = {
+  patrol: 'Patrol (rondes)',
+  sentinel: 'Capteurs et alertes de sécurité',
+  security: 'Sécurité des locaux',
+  shop: 'Shop',
+  domotics: 'Domotique',
+  hospitality: 'Hôtels et restaurants',
+  care: 'Aide aux personnes',
+};
+const DEFAULT_MODULES = ['patrol'];
+
+const SENSOR_KINDS = ['wifi_node', 'camera', 'panic_button'];
+// Événements envoyés par les capteurs
+const SENSOR_EVENT_TYPES = ['presence', 'motion', 'clear', 'person', 'panic', 'tamper', 'heartbeat'];
+
 const INTERVENTION_STATUS = ['dispatched', 'en_route', 'on_site', 'completed', 'cancelled'];
 
 module.exports = {
@@ -157,4 +175,9 @@ module.exports = {
   INCIDENT_TRANSITIONS,
   INCIDENT_STATUS_LABELS,
   INTERVENTION_STATUS,
+  MODULES,
+  MODULE_LABELS,
+  DEFAULT_MODULES,
+  SENSOR_KINDS,
+  SENSOR_EVENT_TYPES,
 };

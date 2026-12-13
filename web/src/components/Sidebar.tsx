@@ -19,6 +19,7 @@ import {
   FileClock,
   Fingerprint,
   Footprints,
+  Radar,
   LogOut,
   MapPin,
   ScanLine,
@@ -32,9 +33,9 @@ import { useAuth } from '@/lib/auth';
 import { useSocket } from '@/lib/socket';
 import { ROLE_LABELS } from '@/lib/format';
 import { useSidebar } from '@/lib/sidebar';
-import type { Role } from '@/lib/types';
+import type { ModuleKey, Role } from '@/lib/types';
 
-type Item = { href: string; label: string; icon: React.ElementType; roles?: Role[] };
+type Item = { href: string; label: string; icon: React.ElementType; roles?: Role[]; module?: ModuleKey };
 
 const CENTRALE: Item[] = [
   { href: '/centrale', label: 'Centrale', icon: Activity },
@@ -57,6 +58,7 @@ const SUPERVISEUR: Item[] = [
 ];
 
 const ADMIN: Item[] = [
+  { href: '/admin/capteurs', label: 'Capteurs & caméras', icon: Radar, roles: ['admin', 'super_admin'], module: 'sentinel' },
   { href: '/admin/sites', label: 'Sites & points', icon: MapPin, roles: ['admin', 'super_admin'] },
   { href: '/admin/shifts', label: 'Shifts', icon: Clock, roles: ['admin', 'super_admin'] },
   { href: '/admin/types-rondes', label: 'Types de rondes', icon: Fingerprint, roles: ['admin', 'super_admin'] },
@@ -69,7 +71,7 @@ const ADMIN: Item[] = [
 
 export function Sidebar({ unreadAlerts }: { unreadAlerts: number }) {
   const pathname = usePathname();
-  const { user, org, logout, isSuperAdmin } = useAuth();
+  const { user, org, logout, isSuperAdmin, hasModule } = useAuth();
   const { connected } = useSocket();
   const { setCollapsed } = useSidebar();
   if (!user) return null;
@@ -77,6 +79,7 @@ export function Sidebar({ unreadAlerts }: { unreadAlerts: number }) {
 
   const link = (i: Item) => {
     if (i.roles && !i.roles.includes(user.role)) return null;
+    if (i.module && !hasModule(i.module)) return null;
     const active = pathname === i.href || pathname.startsWith(`${i.href}/`);
     const Icon = i.icon;
     return (
