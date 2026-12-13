@@ -46,8 +46,12 @@ export interface Organization {
   address?: string;
   active?: boolean;
   settings: OrgSettings;
+  /** Modules souscrits par le client (absent = Patrol seul) */
+  modules?: ModuleKey[];
   usersCount?: number;
 }
+
+export type ModuleKey = 'patrol' | 'sentinel' | 'security' | 'shop' | 'domotics' | 'hospitality' | 'care';
 
 export interface Ref {
   id: string;
@@ -114,6 +118,22 @@ export interface Site {
   instructions?: string;
   active: boolean;
   checkpointsCount?: number;
+  /** Sous-ensemble des modules du client actifs sur ce site (absent = tous) */
+  modules?: ModuleKey[];
+  security?: SiteSecurity;
+}
+
+export interface OpenHours {
+  days: number[];
+  from: string;
+  to: string;
+}
+
+export interface SiteSecurity {
+  mode: 'auto' | 'armed' | 'disarmed';
+  openHours: OpenHours[];
+  cooldownSeconds: number;
+  confirmWindowSeconds: number;
 }
 
 export interface Checkpoint {
@@ -317,7 +337,18 @@ export interface Intervention {
 
 export interface Alert {
   id: string;
-  type: 'sos' | 'incident' | 'suspicious_scan' | 'patrol_late' | 'patrol_missed' | 'agent_offline' | 'device_change';
+  type:
+    | 'sos'
+    | 'incident'
+    | 'suspicious_scan'
+    | 'patrol_late'
+    | 'patrol_missed'
+    | 'agent_offline'
+    | 'device_change'
+    | 'intrusion'
+    | 'panic'
+    | 'sensor_offline'
+    | 'sensor_tamper';
   level: 'info' | 'warning' | 'critical';
   title: string;
   message: string;
@@ -326,8 +357,35 @@ export interface Alert {
   patrol?: string;
   incident?: string;
   scan?: string;
+  /** Alertes capteurs (module Sentinelle) */
+  sensor?: string | Ref;
+  zone?: string;
+  occurrences?: number;
+  confirmed?: boolean;
   acknowledged: boolean;
   createdAt: string;
+}
+
+export type SensorKind = 'wifi_node' | 'camera' | 'panic_button';
+
+export interface Sensor {
+  id: string;
+  name: string;
+  kind: SensorKind;
+  zone?: string;
+  site?: Ref;
+  active: boolean;
+  status: 'online' | 'offline';
+  lastSeenAt?: string;
+}
+
+export interface SensorEvent {
+  id: string;
+  type: 'presence' | 'motion' | 'clear' | 'person' | 'panic' | 'tamper' | 'heartbeat';
+  zone?: string;
+  at: string;
+  expected?: boolean;
+  sensor?: { id: string; name: string; kind: SensorKind; zone?: string } | null;
 }
 
 export interface Meta {
