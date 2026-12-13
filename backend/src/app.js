@@ -29,7 +29,8 @@ function createApp() {
   );
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.use(compression());
-  app.use(express.json({ limit: '2mb' }));
+  // Le corps brut est conservé pour vérifier la signature HMAC des capteurs
+  app.use(express.json({ limit: '2mb', verify: (req, _res, buf) => { req.rawBody = buf.toString('utf8'); } }));
   app.use(morgan(config.isProd ? 'combined' : 'dev'));
 
   app.get('/', (_req, res) => res.json({ name: 'QR Patrol API', status: 'ok' }));
@@ -39,6 +40,7 @@ function createApp() {
   app.use('/api/auth', require('./routes/auth'));
   app.use('/api/meta', require('./routes/meta'));
   app.use('/api/media', require('./routes/media')); // gère sa propre authentification
+  app.use('/api/ingest', require('./routes/ingest')); // capteurs : signature HMAC, pas de JWT
 
   // Authentifié
   app.use('/api', requireAuth);
@@ -57,6 +59,7 @@ function createApp() {
   app.use('/api/teams', require('./routes/teams'));
   app.use('/api/presence', require('./routes/presence'));
   app.use('/api/alerts', require('./routes/alerts'));
+  app.use('/api/sensors', require('./routes/sensors'));
   app.use('/api/dashboard', require('./routes/dashboard'));
   app.use('/api/reports', require('./routes/reports'));
   app.use('/api/audit', require('./routes/audit'));

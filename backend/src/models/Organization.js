@@ -1,5 +1,6 @@
 const { Schema, model } = require('mongoose');
 const { toJSONClean } = require('./common');
+const { MODULES, DEFAULT_MODULES } = require('../utils/constants');
 
 const OrganizationSchema = new Schema(
   {
@@ -11,6 +12,8 @@ const OrganizationSchema = new Schema(
     contactPhone: String,
     address: String,
     active: { type: Boolean, default: true },
+    // Modules achetés par le client (voir utils/constants MODULES)
+    modules: { type: [String], enum: MODULES, default: DEFAULT_MODULES },
     settings: {
       // Anti-fraude
       defaultCheckpointRadius: { type: Number, default: 50 }, // m

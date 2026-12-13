@@ -11,6 +11,7 @@ router.get('/', (_req, res) => {
     incidentStatuses: Object.values(C.INCIDENT_STATUS).map((s) => ({ value: s, label: C.INCIDENT_STATUS_LABELS[s] })),
     incidentTransitions: C.INCIDENT_TRANSITIONS,
     scanFlags: C.FLAG_LABELS,
+    modules: C.MODULES.map((m) => ({ value: m, label: C.MODULE_LABELS[m] })),
   });
 });
 

@@ -4,7 +4,7 @@ const { Site, Checkpoint, Route } = require('../models');
 const { requireRole, requireOrg } = require('../middleware/auth');
 const { validate } = require('../middleware/validate');
 const { asyncHandler, notFound, escapeRegex } = require('../utils/http');
-const { ADMIN_ROLES, STAFF_ROLES, ROLES } = require('../utils/constants');
+const { ADMIN_ROLES, STAFF_ROLES, ROLES, MODULES } = require('../utils/constants');
 const { latLngToPoint } = require('../utils/geo');
 const { audit } = require('../services/audit');
 
@@ -23,11 +23,29 @@ const siteSchema = z.object({
   contactPhone: z.string().max(40).optional(),
   instructions: z.string().max(4000).optional(),
   active: z.boolean().optional(),
+  modules: z.array(z.enum(MODULES)).optional(),
+  security: z
+    .object({
+      mode: z.enum(['auto', 'armed', 'disarmed']),
+      openHours: z.array(
+        z.object({
+          days: z.array(z.number().int().min(0).max(6)).min(1),
+          from: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+          to: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+        })
+      ),
+      cooldownSeconds: z.number().int().min(10).max(3600),
+      confirmWindowSeconds: z.number().int().min(10).max(600),
+    })
+    .partial()
+    .optional(),
 });
 
 function apply(site, body) {
-  const { lat, lng, ...rest } = body;
+  const { lat, lng, security, ...rest } = body;
   Object.assign(site, rest);
+  // Fusion : un PATCH partiel ne doit pas effacer les horaires d'ouverture déjà configurés
+  if (security) site.set('security', { ...(site.security?.toObject?.() || {}), ...security });
   if (lat !== undefined || lng !== undefined) site.location = lat != null && lng != null ? latLngToPoint(lat, lng) : undefined;
 }
 
