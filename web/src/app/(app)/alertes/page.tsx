@@ -3,13 +3,13 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import clsx from 'clsx';
-import { AlertTriangle, BellRing, Clock, ScanLine, Siren, Smartphone, WifiOff } from 'lucide-react';
+import { AlertTriangle, BellRing, Clock, DoorOpen, Radar, RadioTower, ScanLine, ShieldAlert, Siren, Smartphone, WifiOff } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useApi } from '@/lib/useApi';
 import { useSocketEvent } from '@/lib/socket';
 import { fmtDateTime } from '@/lib/format';
 import type { Alert } from '@/lib/types';
-import { Button, Card, Empty, ErrorBox, Loading, PageHeader, Select, useToast } from '@/components/ui';
+import { Badge, Button, Card, Empty, ErrorBox, Loading, PageHeader, Select, useToast } from '@/components/ui';
 
 const ICONS: Record<Alert['type'], React.ElementType> = {
   sos: Siren,
@@ -19,6 +19,10 @@ const ICONS: Record<Alert['type'], React.ElementType> = {
   patrol_missed: Clock,
   agent_offline: WifiOff,
   device_change: Smartphone,
+  intrusion: DoorOpen,
+  panic: ShieldAlert,
+  sensor_offline: RadioTower,
+  sensor_tamper: Radar,
 };
 
 export default function AlertesPage() {
@@ -51,7 +55,7 @@ export default function AlertesPage() {
     <>
       <PageHeader
         title="Alertes"
-        subtitle="SOS, incidents, contrôles suspects, rondes en retard ou manquées, agents sans signal"
+        subtitle="SOS, braquage, intrusions, incidents, contrôles suspects, rondes en retard, agents et capteurs sans signal"
         actions={
           <>
             <Select value={filter} onChange={(e) => setFilter(e.target.value)} className="!w-44">
@@ -89,11 +93,16 @@ export default function AlertesPage() {
                     <Icon className="h-4 w-4" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-white">{a.title}</p>
+                    <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-white">
+                      {a.title}
+                      {a.type === 'intrusion' && (a.confirmed ? <Badge tone="critical">Confirmée Wi-Fi + caméra</Badge> : <Badge tone="warning">À vérifier</Badge>)}
+                      {(a.occurrences || 0) > 1 && <Badge tone="neutral">×{a.occurrences}</Badge>}
+                    </p>
                     <p className="text-sm text-steel-2">{a.message}</p>
                     <p className="mt-0.5 text-[11px] text-steel">
                       {fmtDateTime(a.createdAt)}
                       {a.site?.name ? ` · ${a.site.name}` : ''}
+                      {a.zone ? ` · zone ${a.zone}` : ''}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
