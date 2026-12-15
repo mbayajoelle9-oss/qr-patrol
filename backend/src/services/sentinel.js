@@ -3,6 +3,7 @@ const { PATROL_STATUS } = require('../utils/constants');
 const { raiseAlert } = require('./alerts');
 const { toCentrale } = require('./realtime');
 const { hasModule } = require('./modules');
+const notifier = require('./notifier');
 
 const PERSON_EVENTS = ['presence', 'motion', 'person'];
 
@@ -162,6 +163,8 @@ async function processEvent(sensor, input, now = new Date()) {
     await open.save();
     alert = open;
     toCentrale(sensor.organization, 'alert:updated', open.toJSON());
+    // Promue en intrusion confirmée : les niveaux d'escalade peuvent désormais être dus
+    if (confirmedNow) notifier.dispatchAlert(open._id).catch((e) => console.error('[notifier]', e.message));
   } else {
     alert = await raiseAlert({
       organization: sensor.organization,

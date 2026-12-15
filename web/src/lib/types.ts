@@ -129,11 +129,47 @@ export interface OpenHours {
   to: string;
 }
 
+export interface SiteIntervention {
+  guardingDelayMin: number;
+  policeDelayMin: number;
+  policeAgreement: boolean;
+  policeAgreementRef?: string;
+  notifyWarnings: boolean;
+}
+
 export interface SiteSecurity {
   mode: 'auto' | 'armed' | 'disarmed';
   openHours: OpenHours[];
   cooldownSeconds: number;
   confirmWindowSeconds: number;
+  intervention?: SiteIntervention;
+}
+
+export type ResponseLevel = 'internal' | 'guarding' | 'police';
+
+export interface Contact {
+  id: string;
+  name: string;
+  organizationName?: string;
+  level: ResponseLevel;
+  phone: string;
+  channels: ('sms' | 'whatsapp')[];
+  site?: { id: string; name: string } | string | null;
+  active: boolean;
+  notes?: string;
+}
+
+export interface NotificationLogItem {
+  id: string;
+  level: ResponseLevel | 'test';
+  channel?: 'sms' | 'whatsapp';
+  to?: string;
+  provider?: string;
+  status: 'sent' | 'failed' | 'skipped';
+  error?: string;
+  createdAt: string;
+  contact?: { name: string } | null;
+  site?: { name: string } | null;
 }
 
 export interface Checkpoint {

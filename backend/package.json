@@ -9,7 +9,8 @@
     "dev": "nodemon src/server.js",
     "seed": "node scripts/seed.js",
     "check": "node scripts/check-syntax.js",
-    "test:sentinel": "node scripts/test-sentinel.js"
+    "test:sentinel": "node scripts/test-sentinel.js",
+    "test:notifier": "node scripts/test-notifier.js"
   },
   "engines": {
     "node": ">=20"

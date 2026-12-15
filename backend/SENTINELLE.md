@@ -28,3 +28,15 @@
 - Écrans : liste des alertes capteurs et réglages du site dans le web ; module activé ou non dans les menus.
 - SMS et notification à la centrale, niveaux d'intervention (équipe, gardiennage, police).
 - Passerelle côté site (lit les capteurs ESP32/RuView et signe les envois).
+
+## Notifications SMS / WhatsApp et niveaux d'intervention
+
+- Trois niveaux : **équipe interne**, **gardiennage**, **police**. Les contacts se gèrent dans « Intervention & contacts » (par société, ou par site).
+- **Interne** : prévenu tout de suite (alertes critiques, et « présence à vérifier » si l'option du site est active).
+- **Gardiennage** : prévenu si une alerte critique reste non prise en charge après `guardingDelayMin` (5 min par défaut). SOS braquage : immédiat.
+- **Police** : uniquement si le site a `policeAgreement` (convention écrite, référence obligatoire dans l'écran). Délai `policeDelayMin` (15 min), SOS braquage : immédiat. Sans convention : jamais.
+- Une alerte prise en charge (acquittée) arrête l'escalade ; un SOS déjà acquitté prévient quand même les niveaux immédiats non encore avertis.
+- Chaque niveau n'est envoyé qu'une fois par alerte (réservation atomique). Tous les envois sont journalisés (`NotificationLog`, conservés 180 jours).
+- Fournisseur : variable `MESSAGING_PROVIDER` = `log` | `twilio` | `webhook` | `none` (voir `.env.example`). En production sans fournisseur, les envois sont journalisés comme échoués. Vérifiez la couverture et le prix du fournisseur pour la RDC avant de vous engager.
+- WhatsApp : les messages envoyés à l'initiative de l'entreprise exigent en général un modèle de message approuvé par le fournisseur ; le SMS est le canal le plus simple pour démarrer.
+- Tests : `npm run test:notifier`.

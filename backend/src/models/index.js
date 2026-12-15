@@ -17,6 +17,8 @@ module.exports = {
   Alert: require('./Alert'),
   Sensor: require('./Sensor'),
   SensorEvent: require('./SensorEvent'),
+  Contact: require('./Contact'),
+  NotificationLog: require('./NotificationLog'),
   AuditLog: require('./AuditLog'),
   ...require('./Counter'),
 };

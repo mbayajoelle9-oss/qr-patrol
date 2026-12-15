@@ -36,6 +36,15 @@ const siteSchema = z.object({
       ),
       cooldownSeconds: z.number().int().min(10).max(3600),
       confirmWindowSeconds: z.number().int().min(10).max(600),
+      intervention: z
+        .object({
+          guardingDelayMin: z.number().int().min(0).max(120),
+          policeDelayMin: z.number().int().min(0).max(240),
+          policeAgreement: z.boolean(),
+          policeAgreementRef: z.string().max(200),
+          notifyWarnings: z.boolean(),
+        })
+        .partial(),
     })
     .partial()
     .optional(),
@@ -45,7 +54,15 @@ function apply(site, body) {
   const { lat, lng, security, ...rest } = body;
   Object.assign(site, rest);
   // Fusion : un PATCH partiel ne doit pas effacer les horaires d'ouverture déjà configurés
-  if (security) site.set('security', { ...(site.security?.toObject?.() || {}), ...security });
+  if (security) {
+    const current = site.security?.toObject?.() || {};
+    const { intervention, ...flat } = security;
+    site.set('security', {
+      ...current,
+      ...flat,
+      ...(intervention ? { intervention: { ...(current.intervention || {}), ...intervention } } : {}),
+    });
+  }
   if (lat !== undefined || lng !== undefined) site.location = lat != null && lng != null ? latLngToPoint(lat, lng) : undefined;
 }
 

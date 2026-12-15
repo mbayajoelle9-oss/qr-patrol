@@ -155,6 +155,17 @@ const SENSOR_KINDS = ['wifi_node', 'camera', 'panic_button'];
 // Événements envoyés par les capteurs
 const SENSOR_EVENT_TYPES = ['presence', 'motion', 'clear', 'person', 'panic', 'tamper', 'heartbeat'];
 
+// Niveaux d'intervention : équipe interne (centrale), gardiennage, police (uniquement avec convention écrite)
+const RESPONSE_LEVELS = ['internal', 'guarding', 'police'];
+const RESPONSE_LEVEL_LABELS = { internal: 'Équipe interne', guarding: 'Gardiennage', police: 'Police' };
+const CONTACT_CHANNELS = ['sms', 'whatsapp'];
+// Alertes qui déclenchent des SMS / WhatsApp (un capteur hors ligne ne notifie pas : les coupures de courant sont fréquentes)
+const NOTIFY_ALERT_TYPES = ['panic', 'sos', 'intrusion', 'sensor_tamper'];
+// Parmi elles, celles qui montent aux niveaux gardiennage et police
+const ESCALATING_ALERT_TYPES = ['panic', 'sos', 'intrusion'];
+// Déclenchées par une personne en danger : on prévient tous les niveaux sans attendre
+const IMMEDIATE_ALERT_TYPES = ['panic', 'sos'];
+
 const INTERVENTION_STATUS = ['dispatched', 'en_route', 'on_site', 'completed', 'cancelled'];
 
 module.exports = {
@@ -180,4 +191,10 @@ module.exports = {
   DEFAULT_MODULES,
   SENSOR_KINDS,
   SENSOR_EVENT_TYPES,
+  RESPONSE_LEVELS,
+  RESPONSE_LEVEL_LABELS,
+  CONTACT_CHANNELS,
+  NOTIFY_ALERT_TYPES,
+  ESCALATING_ALERT_TYPES,
+  IMMEDIATE_ALERT_TYPES,
 };

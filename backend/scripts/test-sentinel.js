@@ -33,6 +33,7 @@ alertsSvc.raiseAlert = async (d) => {
   a.save = async () => {}; a.toJSON = () => a;
   store.alerts.push(a); return a;
 };
+require(src('services/notifier')).dispatchAlert = async () => []; // pas de SMS dans ce test
 const sentinel = require(src('services/sentinel'));
 const realProcess = sentinel.processEvent;
 sentinel.processEvent = (sensor, input, now) => { store.now = now; return realProcess(sensor, input, now); };

@@ -18,6 +18,7 @@ import {
   Clock,
   FileClock,
   Fingerprint,
+  Phone,
   Footprints,
   Radar,
   LogOut,
@@ -59,6 +60,7 @@ const SUPERVISEUR: Item[] = [
 ];
 
 const ADMIN: Item[] = [
+  { href: '/admin/intervention', label: 'Intervention & contacts', icon: Phone, roles: ['admin', 'super_admin'], module: 'sentinel' },
   { href: '/admin/capteurs', label: 'Capteurs & caméras', icon: Radar, roles: ['admin', 'super_admin'], module: 'sentinel' },
   { href: '/admin/sites', label: 'Sites & points', icon: MapPin, roles: ['admin', 'super_admin'] },
   { href: '/admin/shifts', label: 'Shifts', icon: Clock, roles: ['admin', 'super_admin'] },
