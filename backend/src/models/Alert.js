@@ -36,6 +36,12 @@ const AlertSchema = new Schema(
     occurrences: { type: Number, default: 1 },
     confirmed: { type: Boolean, default: false }, // vrai quand Wi-Fi et caméra concordent
     evidence: [{ type: Types.ObjectId, ref: 'Media' }],
+    // Niveaux d'intervention déjà prévenus (date d'envoi) : internal, guarding, police
+    dispatch: {
+      internal: Date,
+      guarding: Date,
+      police: Date,
+    },
     acknowledged: { type: Boolean, default: false, index: true },
     acknowledgedBy: { type: Types.ObjectId, ref: 'User' },
     acknowledgedAt: Date,

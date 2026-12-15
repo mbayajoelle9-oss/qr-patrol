@@ -1,5 +1,6 @@
 'use client';
 
+import { PLATFORM } from '@/lib/branding';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Lock, Mail } from 'lucide-react';
@@ -42,8 +43,10 @@ export default function LoginPage() {
       />
       <div className="relative w-full max-w-md">
         <div className="mb-8 flex flex-col items-center">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-fameco.png" alt="FAMECO — Votre partenaire en acier" className="w-72" />
+          <div className="rounded-2xl bg-white p-4 shadow-xl">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={PLATFORM.logo} alt={PLATFORM.name} className="h-auto w-48" />
+          </div>
           <p className="mt-4 text-xs font-semibold uppercase tracking-[0.3em] text-steel">QR Patrol · Centrale de sécurité</p>
         </div>
 

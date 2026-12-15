@@ -60,6 +60,8 @@ function createApp() {
   app.use('/api/presence', require('./routes/presence'));
   app.use('/api/alerts', require('./routes/alerts'));
   app.use('/api/sensors', require('./routes/sensors'));
+  app.use('/api/contacts', require('./routes/contacts'));
+  app.use('/api/notifications', require('./routes/notifications'));
   app.use('/api/dashboard', require('./routes/dashboard'));
   app.use('/api/reports', require('./routes/reports'));
   app.use('/api/audit', require('./routes/audit'));

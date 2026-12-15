@@ -18,6 +18,7 @@ import {
   Clock,
   FileClock,
   Fingerprint,
+  Phone,
   Footprints,
   Radar,
   LogOut,
@@ -33,6 +34,7 @@ import { useAuth } from '@/lib/auth';
 import { useSocket } from '@/lib/socket';
 import { ROLE_LABELS } from '@/lib/format';
 import { useSidebar } from '@/lib/sidebar';
+import { PLATFORM, orgLogo } from '@/lib/branding';
 import type { ModuleKey, Role } from '@/lib/types';
 
 type Item = { href: string; label: string; icon: React.ElementType; roles?: Role[]; module?: ModuleKey };
@@ -58,6 +60,7 @@ const SUPERVISEUR: Item[] = [
 ];
 
 const ADMIN: Item[] = [
+  { href: '/admin/intervention', label: 'Intervention & contacts', icon: Phone, roles: ['admin', 'super_admin'], module: 'sentinel' },
   { href: '/admin/capteurs', label: 'Capteurs & caméras', icon: Radar, roles: ['admin', 'super_admin'], module: 'sentinel' },
   { href: '/admin/sites', label: 'Sites & points', icon: MapPin, roles: ['admin', 'super_admin'] },
   { href: '/admin/shifts', label: 'Shifts', icon: Clock, roles: ['admin', 'super_admin'] },
@@ -103,8 +106,18 @@ export function Sidebar({ unreadAlerts }: { unreadAlerts: number }) {
   return (
     <aside className="no-print flex h-screen w-64 shrink-0 flex-col border-r border-line bg-[#0e0e10]">
       <div className="border-b border-line px-5 py-5">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-fameco.png" alt={org?.name || 'FAMECO'} className="h-auto w-full max-w-[190px]" />
+        {(() => {
+          // Espace plateforme (aucune société supervisée) : logo de la plateforme ; sinon logo de la société, ou son nom
+          const logo = org ? orgLogo(org) : { src: PLATFORM.logo, onDark: false };
+          const name = org?.name || PLATFORM.name;
+          if (!logo) return <p className="text-lg font-bold text-white">{name}</p>;
+          return (
+            <div className={logo.onDark ? '' : 'inline-block rounded-lg bg-white p-2'}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={logo.src} alt={name} className={logo.onDark ? 'h-auto w-full max-w-[190px]' : 'h-auto max-h-24 w-full max-w-[150px] object-contain'} />
+            </div>
+          );
+        })()}
         <div className="mt-3 flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-steel">
           <span className={clsx('h-2 w-2 rounded-full', connected ? 'bg-emerald-500' : 'bg-zinc-600')} />
           QR Patrol · {connected ? 'temps réel' : 'hors ligne'}

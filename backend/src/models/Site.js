@@ -30,6 +30,16 @@ const SiteSchema = new Schema(
       },
       cooldownSeconds: { type: Number, default: 120 },
       confirmWindowSeconds: { type: Number, default: 90 },
+      // Notifications et escalade (délais en minutes, comptés depuis le début de l'alerte non prise en charge)
+      intervention: {
+        guardingDelayMin: { type: Number, default: 5 },
+        policeDelayMin: { type: Number, default: 15 },
+        // La police n'est prévenue que si une convention écrite existe : jamais d'envoi automatique sans elle
+        policeAgreement: { type: Boolean, default: false },
+        policeAgreementRef: { type: String, trim: true },
+        // Alertes « à vérifier » (Wi-Fi seul) : prévenir aussi l'équipe interne
+        notifyWarnings: { type: Boolean, default: true },
+      },
     },
   },
   { timestamps: true }

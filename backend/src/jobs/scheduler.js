@@ -5,6 +5,7 @@ const { User } = require('../models');
 const { ROLES } = require('../utils/constants');
 const { raiseAlert } = require('../services/alerts');
 const { checkOfflineSensors } = require('../services/sentinel');
+const { runEscalation } = require('../services/notifier');
 
 let running = false;
 
@@ -58,6 +59,9 @@ function startScheduler() {
     timezone: config.timezone,
   });
   cron.schedule('* * * * *', () => checkOfflineSensors().catch((e) => console.error('[scheduler]', e)), {
+    timezone: config.timezone,
+  });
+  cron.schedule('* * * * *', () => runEscalation().catch((e) => console.error('[scheduler]', e)), {
     timezone: config.timezone,
   });
   setTimeout(tick, 3000);

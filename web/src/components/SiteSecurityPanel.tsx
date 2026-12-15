@@ -7,7 +7,7 @@ import { api } from '@/lib/api';
 import { DAYS } from '@/lib/format';
 import { MODULE_INFO, orgModules } from '@/lib/modules';
 import { useAuth } from '@/lib/auth';
-import type { ModuleKey, OpenHours, Site, SiteSecurity } from '@/lib/types';
+import type { ModuleKey, OpenHours, Site, SiteIntervention, SiteSecurity } from '@/lib/types';
 import { Button, Card, Checkbox, Field, Input, useToast } from '@/components/ui';
 
 const MODES: { value: SiteSecurity['mode']; label: string; hint: string }[] = [
@@ -16,18 +16,19 @@ const MODES: { value: SiteSecurity['mode']; label: string; hint: string }[] = [
   { value: 'disarmed', label: 'Désarmé', hint: 'Pas d’alerte d’intrusion (le SOS braquage reste actif)' },
 ];
 
-const DEFAULT: SiteSecurity = { mode: 'auto', openHours: [], cooldownSeconds: 120, confirmWindowSeconds: 90 };
+const DEFAULT_IV: SiteIntervention = { guardingDelayMin: 5, policeDelayMin: 15, policeAgreement: false, policeAgreementRef: '', notifyWarnings: true };
+const DEFAULT: SiteSecurity = { mode: 'auto', openHours: [], cooldownSeconds: 120, confirmWindowSeconds: 90, intervention: DEFAULT_IV };
 
 export function SiteSecurityPanel({ site, onSaved }: { site: Site; onSaved: () => void }) {
   const toast = useToast();
   const { org, isAdmin, hasModule } = useAuth();
-  const [sec, setSec] = useState<SiteSecurity>({ ...DEFAULT, ...(site.security || {}), openHours: site.security?.openHours || [] });
+  const [sec, setSec] = useState<SiteSecurity>({ ...DEFAULT, ...(site.security || {}), openHours: site.security?.openHours || [], intervention: { ...DEFAULT_IV, ...(site.security?.intervention || {}) } });
   const [mods, setMods] = useState<ModuleKey[]>(site.modules?.length ? site.modules : orgModules(org));
   const [busy, setBusy] = useState(false);
 
   // Si le site change (rechargement), on repart de ses valeurs
   useEffect(() => {
-    setSec({ ...DEFAULT, ...(site.security || {}), openHours: site.security?.openHours || [] });
+    setSec({ ...DEFAULT, ...(site.security || {}), openHours: site.security?.openHours || [], intervention: { ...DEFAULT_IV, ...(site.security?.intervention || {}) } });
     setMods(site.modules?.length ? site.modules : orgModules(org));
   }, [site, org]);
 
@@ -40,6 +41,9 @@ export function SiteSecurityPanel({ site, onSaved }: { site: Site; onSaved: () =
     setHours(i, { days });
   };
 
+  const iv = sec.intervention || DEFAULT_IV;
+  const setIv = (patch: Partial<SiteIntervention>) => setSec((s) => ({ ...s, intervention: { ...DEFAULT_IV, ...(s.intervention || {}), ...patch } }));
+  const policeOk = !iv.policeAgreement || !!iv.policeAgreementRef?.trim();
   const hoursValid = sec.openHours.every((h) => h.days.length > 0 && /^\d{2}:\d{2}$/.test(h.from) && /^\d{2}:\d{2}$/.test(h.to));
 
   async function save() {
@@ -167,6 +171,36 @@ export function SiteSecurityPanel({ site, onSaved }: { site: Site; onSaved: () =
         </Card>
       )}
 
+      {hasModule('sentinel') && (
+        <Card title="Alertes SMS / WhatsApp et escalade">
+          <div className="space-y-4 p-4">
+            <p className="text-xs text-steel">
+              L’équipe interne est prévenue tout de suite. Le gardiennage puis la police sont prévenus si une alerte critique n’est pas prise en charge dans le délai. Un SOS braquage prévient tous les niveaux autorisés sans attendre. Les contacts se gèrent dans « Intervention & contacts ».
+            </p>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Gardiennage après (min)" hint="0 à 120">
+                <Input type="number" min={0} max={120} value={iv.guardingDelayMin} disabled={!isAdmin} onChange={(e) => setIv({ guardingDelayMin: Number(e.target.value) })} />
+              </Field>
+              <Field label="Police après (min)" hint="0 à 240, si convention">
+                <Input type="number" min={0} max={240} value={iv.policeDelayMin} disabled={!isAdmin || !iv.policeAgreement} onChange={(e) => setIv({ policeDelayMin: Number(e.target.value) })} />
+              </Field>
+            </div>
+            <Checkbox label="Prévenir aussi l’équipe interne pour les présences « à vérifier » (Wi-Fi seul)" checked={iv.notifyWarnings} disabled={!isAdmin} onChange={(e) => setIv({ notifyWarnings: e.target.checked })} />
+            <div className="rounded-lg border border-line p-3">
+              <Checkbox label="Une convention écrite avec la police existe pour ce site" checked={iv.policeAgreement} disabled={!isAdmin} onChange={(e) => setIv({ policeAgreement: e.target.checked })} />
+              <p className="ml-6 mt-1 text-[11px] text-steel">Sans convention, la police n’est jamais contactée automatiquement.</p>
+              {iv.policeAgreement && (
+                <div className="mt-3">
+                  <Field label="Référence de la convention" hint="Obligatoire : numéro, date ou service signataire" error={!policeOk ? 'Indiquez la référence de la convention' : undefined}>
+                    <Input value={iv.policeAgreementRef || ''} disabled={!isAdmin} onChange={(e) => setIv({ policeAgreementRef: e.target.value })} placeholder="ex. Convention n° 12/2026 – Commissariat de Gombe" />
+                  </Field>
+                </div>
+              )}
+            </div>
+          </div>
+        </Card>
+      )}
+
       <Card title="Modules actifs sur ce site">
         <div className="space-y-3 p-4">
           <p className="text-xs text-steel">
@@ -188,7 +222,7 @@ export function SiteSecurityPanel({ site, onSaved }: { site: Site; onSaved: () =
 
       {isAdmin && (
         <div className="xl:col-span-2">
-          <Button loading={busy} disabled={!hoursValid || mods.length === 0} onClick={save}>
+          <Button loading={busy} disabled={!hoursValid || !policeOk || mods.length === 0} onClick={save}>
             Enregistrer
           </Button>
         </div>
