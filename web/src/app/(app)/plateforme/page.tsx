@@ -2,13 +2,21 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Building2, LogIn, Plus, Puzzle } from 'lucide-react';
+import { Building2, Copy, LogIn, Plus, Puzzle, Wand2 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useApi } from '@/lib/useApi';
 import { useAuth } from '@/lib/auth';
 import { ALL_MODULES, MODULE_INFO, orgModules } from '@/lib/modules';
 import type { ModuleKey, Organization } from '@/lib/types';
 import { Badge, Button, Card, Checkbox, Empty, ErrorBox, Field, Input, Loading, Modal, PageHeader, Table, Td, Th, useToast } from '@/components/ui';
+
+/** Mot de passe aléatoire lisible (sans caractères ambigus : 0/O, 1/l/I) */
+function generatePassword(len = 12) {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+  const buf = new Uint32Array(len);
+  crypto.getRandomValues(buf);
+  return Array.from(buf, (n) => chars[n % chars.length]).join('') + '!7';
+}
 
 const empty = { name: '', code: '', contactEmail: '', contactPhone: '', address: '', adminFirstName: '', adminLastName: '', adminEmail: '', adminPassword: '' };
 
@@ -20,6 +28,7 @@ export default function PlatformPage() {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(empty);
   const [busy, setBusy] = useState(false);
+  const [creds, setCreds] = useState<{ company: string; email: string; password: string } | null>(null);
   const [newMods, setNewMods] = useState<ModuleKey[]>(['patrol']);
   const [modOrg, setModOrg] = useState<Organization | null>(null);
   const [modSel, setModSel] = useState<ModuleKey[]>([]);
@@ -35,12 +44,11 @@ export default function PlatformPage() {
           contactPhone: form.contactPhone || undefined,
           address: form.address || undefined,
           modules: newMods,
-          admin: form.adminEmail
-            ? { firstName: form.adminFirstName || 'Admin', lastName: form.adminLastName || form.name, email: form.adminEmail, password: form.adminPassword }
-            : undefined,
+          admin: { firstName: form.adminFirstName || 'Admin', lastName: form.adminLastName || form.name, email: form.adminEmail, password: form.adminPassword },
         },
       });
       toast('Société créée');
+      setCreds({ company: form.name, email: form.adminEmail, password: form.adminPassword });
       setOpen(false);
       setForm(empty);
       setNewMods(['patrol']);
@@ -170,7 +178,7 @@ export default function PlatformPage() {
         onClose={() => setOpen(false)}
         title="Nouvelle société cliente"
         footer={
-          <Button loading={busy} disabled={!form.name || !form.code} onClick={create}>
+          <Button loading={busy} disabled={!form.name || !form.code || !/^\S+@\S+\.\S+$/.test(form.adminEmail) || form.adminPassword.length < 8} onClick={create}>
             Créer
           </Button>
         }
@@ -201,7 +209,7 @@ export default function PlatformPage() {
               <Checkbox key={m} label={MODULE_INFO[m].label} checked={newMods.includes(m)} onChange={(e) => setNewMods(toggleMod(newMods, m, e.target.checked))} />
             ))}
           </div>
-          <p className="border-t border-line pt-4 text-xs font-semibold uppercase tracking-wide text-steel">Administrateur de la société (facultatif)</p>
+          <p className="border-t border-line pt-4 text-xs font-semibold uppercase tracking-wide text-steel">Identifiants de connexion du client</p>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Prénom">
               <Input value={form.adminFirstName} onChange={(e) => setForm({ ...form, adminFirstName: e.target.value })} />
@@ -211,11 +219,16 @@ export default function PlatformPage() {
             </Field>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="E-mail">
+            <Field label="E-mail (identifiant) *">
               <Input value={form.adminEmail} onChange={(e) => setForm({ ...form, adminEmail: e.target.value })} />
             </Field>
-            <Field label="Mot de passe (8+)">
-              <Input value={form.adminPassword} onChange={(e) => setForm({ ...form, adminPassword: e.target.value })} />
+            <Field label="Mot de passe (8+) *">
+              <div className="flex gap-2">
+                <Input value={form.adminPassword} onChange={(e) => setForm({ ...form, adminPassword: e.target.value })} className="font-mono" />
+                <Button type="button" variant="secondary" onClick={() => setForm({ ...form, adminPassword: generatePassword() })} aria-label="Générer un mot de passe">
+                  <Wand2 className="h-4 w-4" />
+                </Button>
+              </div>
             </Field>
           </div>
         </div>
@@ -240,6 +253,34 @@ export default function PlatformPage() {
             </div>
           ))}
         </div>
+      </Modal>
+
+      <Modal open={!!creds} onClose={() => setCreds(null)} title={`Identifiants de ${creds?.company || ''}`} footer={<Button onClick={() => setCreds(null)}>J’ai noté les identifiants</Button>}>
+        {creds && (
+          <div className="space-y-4 text-sm">
+            <p className="rounded-lg border border-amber-800 bg-amber-950/60 px-3 py-2 text-amber-200">
+              Le mot de passe ne sera plus affiché. Transmettez ces identifiants au client par un canal sûr ; il doit ensuite le modifier.
+            </p>
+            {[
+              ['Adresse de connexion', typeof window !== 'undefined' ? window.location.origin + '/login' : ''],
+              ['Identifiant (e-mail)', creds.email],
+              ['Mot de passe', creds.password],
+            ].map(([label, value]) => (
+              <Field key={label} label={label}>
+                <div className="flex gap-2">
+                  <Input readOnly value={value} className="font-mono text-xs" onFocus={(e) => e.currentTarget.select()} />
+                  <Button
+                    variant="secondary"
+                    aria-label={`Copier ${label}`}
+                    onClick={() => navigator.clipboard.writeText(value).then(() => toast('Copié'), () => toast('Copie impossible', 'error'))}
+                  >
+                    <Copy className="h-4 w-4" />
+                  </Button>
+                </div>
+              </Field>
+            ))}
+          </div>
+        )}
       </Modal>
     </>
   );

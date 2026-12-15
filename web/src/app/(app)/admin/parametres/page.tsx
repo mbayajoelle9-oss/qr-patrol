@@ -42,6 +42,7 @@ export default function SettingsPage() {
           contactPhone: org.contactPhone || undefined,
           address: org.address || undefined,
           primaryColor: org.primaryColor || undefined,
+          logoUrl: org.logoUrl || '',
           settings: org.settings,
         },
       });
@@ -84,6 +85,9 @@ export default function SettingsPage() {
             </Field>
             <Field label="Adresse">
               <Input value={org.address || ''} onChange={(e) => setOrg({ ...org, address: e.target.value })} />
+            </Field>
+            <Field label="Logo de la société (adresse https://…)" hint="Image hébergée en ligne (PNG sur fond transparent de préférence). Affiché dans le menu sur une pastille claire.">
+              <Input value={org.logoUrl || ''} onChange={(e) => setOrg({ ...org, logoUrl: e.target.value })} placeholder="https://exemple.com/logo.png" />
             </Field>
             <Field label="Couleur principale (étiquettes QR, rapports)">
               <div className="flex gap-2">
